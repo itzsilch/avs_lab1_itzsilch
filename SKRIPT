@@ -1,0 +1,165 @@
+#!/bin/bash
+
+mkdir -p lab0
+cd lab0
+rm -rf claude_monet
+mkdir claude_monet
+cd claude_monet
+mkdir warehouse meat_delivery fish_delivery kitchen
+mkdir office
+cd warehouse
+touch stock_list rejection_log
+cd ..
+cd meat_delivery
+touch senya_invoice supplier_note
+cd ..
+cd fish_delivery
+touch fedya_invoice freshness_report
+cd ..
+cd kitchen
+mkdir hot_station cold_station
+cd hot_station
+touch barinov_claim
+cd ..
+cd cold_station
+touch fish_order
+cd ..
+cd ..
+cd office
+touch vika_payment
+cd ..
+cd ..
+touch delivery_call
+cat << EOF > delivery_call
+Поставщик позвонил перед открытием ресторана
+Машина с продуктами стоит у входа
+Лёва должен открыть склад
+EOF
+cd claude_monet
+cd warehouse
+cat << EOF > stock_list
+На складе осталось десять упаковок мяса
+Свежая рыба размещена в холодильнике
+Поставщик зелени ожидается вечером
+EOF
+cat << EOF > rejection_log
+Поставщик забрал коробку испорченных овощей
+Две упаковки мяса отправлены на возврат
+Баринов потребовал заменить продукты сегодня
+EOF
+cd ..
+cd meat_delivery
+cat << EOF > senya_invoice
+Говядина двадцать килограммов
+Телятина десять килограммов
+Поставщик мяса подтвердил вес заказа
+EOF
+cat << EOF > supplier_note
+Доставка мяса задержалась на сорок минут
+Сеня принял продукты на складе
+Следующий заказ привезут утром
+EOF
+cd ..
+cd fish_delivery
+cat << EOF > fedya_invoice
+Сибас двенадцать штук
+Дорадо восемь штук
+Поставщик рыбы добавил коробку льда
+EOF
+cat << EOF > freshness_report
+Рыба имеет свежий запах
+Температура при доставке не нарушена
+Федя разрешил использовать весь заказ
+EOF
+cd ..
+cd kitchen
+cd hot_station
+cat << EOF > barinov_claim
+Баринов недоволен опозданием машины
+Шеф требует проверять каждого поставщика
+Качество продуктов важнее скидки
+EOF
+cd ..
+cd cold_station
+cat << EOF >fish_order
+Для банкета требуется свежая рыба
+Федя выбрал сибаса и дорадо
+Заказ нужно передать Вике
+EOF
+cd ..
+cd ..
+cd office
+cat << EOF > vika_payment
+Вика получила накладные от Сени и Феди
+Оплата поставщикам назначена на вечер
+Возврат продуктов вычитается из суммы
+EOF
+cd ..
+cd ..
+
+chmod 755 claude_monet
+cd claude_monet
+chmod u=rwx,g=rx,o= warehouse
+cd warehouse
+chmod 640 stock_list
+chmod u=rw,g=r,o= rejection_log
+cd ..
+chmod 750 meat_delivery
+cd meat_delivery
+chmod u=rw,g=r,o= senya_invoice
+chmod 644 supplier_note
+cd ..
+chmod u=rwx,g=rx,o= fish_delivery
+cd fish_delivery
+chmod 640 fedya_invoice
+chmod u=rw,g=r,o=r freshness_report
+cd ..
+chmod 750 kitchen
+cd kitchen
+chmod u=rwx,g=rx,o= hot_station
+cd hot_station
+chmod 640 barinov_claim
+cd ..
+chmod u=rwx,g=rx,o= cold_station
+cd cold_station
+chmod u=rw,g=r,o= fish_order
+cd ..
+cd ..
+chmod 750 office
+cd office
+chmod 640 vika_payment
+cd ..
+cd ..
+chmod u=rw,g=r,o= delivery_call
+cd ..
+cd lab0
+
+cp delivery_call /workspaces/debian/lab0/claude_monet/office/call_copy
+cp -r /workspaces/debian/lab0/claude_monet/fish_delivery /workspaces/debian/lab0/claude_monet/warehouse/fish_backup
+ln -s ../warehouse claude_monet/kitchen/warehouse_access
+ln -s /workspaces/debian/lab0/claude_monet/warehouse/stock_list stock_link
+ln /workspaces/debian/lab0/claude_monet/meat_delivery/senya_invoice /workspaces/debian/lab0/claude_monet/meat_delivery/invoice_duplicate
+cat /workspaces/debian/lab0/claude_monet/meat_delivery/senya_invoice /workspaces/debian/lab0/claude_monet/fish_delivery/fedya_invoice > /workspaces/debian/lab0/claude_monet/warehouse/all_invoices
+cat /workspaces/debian/lab0/claude_monet/warehouse/rejection_log >> /workspaces/debian/lab0/claude_monet/kitchen/hot_station/barinov_claim
+mv claude_monet/kitchen/cold_station/fish_order claude_monet/office/urgent_fish_order
+cd ..
+
+ls -lR lab0 | grep '^-' | grep -v 'copy' | sort -k5,5n | tail -n 5
+cd lab0
+grep -rhi -e 'поставщик' -e 'продукт' claude_monet | grep -vi 'утром' | sort | head -n 6
+grep -rl 'рыб' claude_monet/fish_delivery claude_monet/warehouse/fish_backup | wc -l
+tail -q -n 2 claude_monet/fish_delivery/*_invoice claude_monet/meat_delivery/*_invoice | grep -i -e 'поставщик' -e 'килограмм' -e 'штук' | sort -r
+grep -vi 'поставщик' claude_monet/warehouse/all_invoices | sort -r | head -n 3 | wc -w
+cd ..
+ls -liR lab0 | grep -E '^ *[0-9]+ +-[^ ]+ +2 ' | sort -k1,1n
+ls -lR lab0 | grep '^l' | sort -k9,9 | tail -n 1
+
+cd lab0
+rm claude_monet/office/call_copy
+rm stock_link
+rm claude_monet/kitchen/warehouse_access
+rm claude_monet/meat_delivery/invoice_duplicate
+rm claude_monet/office/urgent_fish_order
+rmdir claude_monet/kitchen/cold_station
+rm claude_monet/warehouse/rejection_log
+rm -r claude_monet/warehouse/fish_backup
